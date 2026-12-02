@@ -36,8 +36,15 @@ def load_model(
 
 
 def prepare_input_features(trajectory: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    try:
+        trajectory = np.asarray(trajectory, dtype=np.float32)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ValueError("Trajectory must contain only numeric values.") from exc
+
     if trajectory.shape != (PAST_STEPS, FEATURE_DIM):
         raise ValueError(f"Expected trajectory shape {(PAST_STEPS, FEATURE_DIM)}, got {trajectory.shape}")
+    if not np.isfinite(trajectory).all():
+        raise ValueError("Trajectory values must all be finite.")
 
     origin = trajectory[0, :2].copy()
     prepared = trajectory.copy()
@@ -80,8 +87,7 @@ def predict_multimodal(
     model, metrics = load_model(model_path=model_path, device=device)
     model.train()
 
-    trajectory_array = np.asarray(trajectory, dtype=np.float32)
-    prepared_input, origin = prepare_input_features(trajectory_array)
+    prepared_input, origin = prepare_input_features(trajectory)
 
     outputs = []
     with torch.no_grad():
