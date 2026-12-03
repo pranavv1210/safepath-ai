@@ -22,6 +22,9 @@ def split_dataset(
     train_ratio: float = 0.8,
     seed: int = 42,
 ) -> Tuple[Subset, Subset]:
+    if not np.isfinite(train_ratio) or not 0.0 < train_ratio < 1.0:
+        raise ValueError("train_ratio must be a finite value strictly between 0 and 1.")
+
     dataset_size = len(dataset)
     if dataset_size < 2:
         raise ValueError("Need at least 2 samples to make a train/validation split.")
