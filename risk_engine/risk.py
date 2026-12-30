@@ -39,7 +39,12 @@ def analyze_trajectory(path: np.ndarray, probability: float) -> Dict[str, float 
         "time_to_collision": None if ttc is None else round(ttc, 2),
         "intersection": intersects,
     }
+
+
 def score_paths(paths: List[List[List[float]]], probabilities: List[float]) -> List[Dict[str, float | str | bool]]:
+    if len(paths) != len(probabilities):
+        raise ValueError("Each trajectory path must have exactly one probability score.")
+
     return [
         analyze_trajectory(np.asarray(path, dtype=np.float32), float(probability))
         for path, probability in zip(paths, probabilities)
