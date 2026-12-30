@@ -85,7 +85,7 @@ def predict_multimodal(
 ) -> Dict[str, List]:
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     model, metrics = load_model(model_path=model_path, device=device)
-    model.train()
+    model.eval()
 
     prepared_input, origin = prepare_input_features(trajectory)
 
